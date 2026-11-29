@@ -151,25 +151,3 @@ def fetch_leaderboard():
 
         if connection:
             connection.close()
-
-
-def fetch_users():
-    connection = None
-    cursor = None
-
-    try:
-        connection = get_connection()
-        cursor = connection.cursor()
-
-        cursor.execute(
-            "SELECT id, username, email FROM users"
-        )
-
-        return cursor.fetchall()
-
-    finally:
-        if cursor:
-            cursor.close()
-
-        if connection:
-            connection.close()
