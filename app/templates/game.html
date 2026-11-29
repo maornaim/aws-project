@@ -271,17 +271,32 @@
         .result-stat span { display: block; color: #94a3b8; font-size: 13px; }
         .result-stat strong { display: block; margin-top: 5px; color: #fb923c; font-size: 28px; }
 
-        .retry-button {
-            width: 100%;
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
             margin-top: 24px;
+        }
+
+        .retry-button,
+        .result-close-button {
+            width: 100%;
             padding: 13px;
-            border: 0;
             border-radius: 9px;
             color: white;
-            background: linear-gradient(135deg, #f97316, #ea580c);
             font-size: 17px;
             font-weight: bold;
             cursor: pointer;
+        }
+
+        .retry-button {
+            border: 0;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+        }
+
+        .result-close-button {
+            border: 1px solid #475569;
+            background: #1e293b;
         }
 
         .leaderboard-button {
@@ -445,7 +460,10 @@
                 </div>
             </div>
 
-            <button id="retry-button" class="retry-button" type="button">משחק נוסף</button>
+            <div class="result-actions">
+                <button id="retry-button" class="retry-button" type="button">משחק נוסף</button>
+                <button id="result-close-button" class="result-close-button" type="button">סגירה</button>
+            </div>
         </section>
     </div>
 
@@ -490,6 +508,7 @@
         const resultLives = document.getElementById("result-lives");
         const resultBest = document.getElementById("result-best");
         const retryButton = document.getElementById("retry-button");
+        const resultCloseButton = document.getElementById("result-close-button");
         const leaderboardButton = document.getElementById("leaderboard-button");
         const leaderboardOverlay = document.getElementById("leaderboard-overlay");
         const leaderboardClose = document.getElementById("leaderboard-close");
@@ -732,6 +751,9 @@
 
         startButton.addEventListener("click", startGame);
         retryButton.addEventListener("click", startGame);
+        resultCloseButton.addEventListener("click", () => {
+            resultOverlay.classList.add("hidden");
+        });
         leaderboardButton.addEventListener("click", openLeaderboard);
         leaderboardClose.addEventListener("click", () => {
             leaderboardOverlay.classList.add("hidden");
