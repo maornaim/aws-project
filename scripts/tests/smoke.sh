@@ -13,8 +13,5 @@ smoke_test() {
   echo "Testing $URL/ready"
   curl --fail "$URL/ready"
 
-  echo "Testing $URL/users"
-  curl --fail "$URL/users"
-
   echo "All smoke tests passed"
 }

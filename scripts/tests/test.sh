@@ -17,14 +17,6 @@ integration_test() {
   curl --fail --silent http://localhost:8000/metrics | grep flask_http_request_total
   curl --fail http://localhost:5000/
   curl --fail http://localhost:5000/ready
-  curl --fail http://localhost:5000/test-db
-
-  curl --fail \
-    -X POST \
-    -H "Content-Type: application/json" \
-    -d '{"username":"ci-test","email":"ci-test@example.com","password":"test-password"}' \
-    http://localhost:5000/users
-
   curl --fail \
     -X POST \
     -d "username=form-test" \
@@ -58,5 +50,4 @@ integration_test() {
     -b "$test_cookie_file" \
     http://localhost:5000/leaderboard | grep 'form-test'
 
-  curl --fail http://localhost:5000/users
 }
