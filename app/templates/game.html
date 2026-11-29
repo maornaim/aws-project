@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluster Defender</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #f8fafc;
+            background:
+                radial-gradient(circle at top right, #0c4a6e 0, transparent 32%),
+                radial-gradient(circle at bottom left, #172554 0, transparent 35%),
+                #07111f;
+        }
+
+        .page {
+            width: min(1400px, 100%);
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-size: clamp(30px, 5vw, 54px);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .title span { color: #38bdf8; }
+
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+        }
+
+        .logout {
+            padding: 9px 14px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #e2e8f0;
+            text-decoration: none;
+            background: #1e293b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            padding: 18px;
+            border: 1px solid #1d4ed8;
+            border-radius: 13px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.88);
+        }
+
+        .stat-label { color: #94a3b8; font-size: 13px; }
+        .stat-value { margin-top: 5px; color: #fb923c; font-size: 25px; font-weight: bold; }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.82fr;
+            gap: 20px;
+        }
+
+        .panel {
+            padding: 22px;
+            border: 1px solid #2563eb;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.9);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .pod {
+            margin-top: 14px;
+            padding: 22px;
+            border: 1px solid #22c55e;
+            border-radius: 13px;
+            background: rgba(20, 83, 45, 0.43);
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+
+        .pod:hover { transform: translateY(-2px); }
+
+        .pod.failed {
+            border-color: #ef4444;
+            background: rgba(127, 29, 29, 0.5);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+        }
+
+        .pod-name {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            direction: ltr;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .status {
+            margin-top: 10px;
+            color: #86efac;
+            direction: ltr;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .failed .status { color: #fca5a5; }
+
+        .database {
+            border-color: #f97316;
+            text-align: center;
+        }
+
+        .database h2 { text-align: center; }
+
+        .switch {
+            width: 150px;
+            margin: 38px auto 20px;
+            padding: 10px 14px;
+            border: 2px solid #22c55e;
+            border-radius: 999px;
+            color: white;
+            background: #16a34a;
+            box-shadow: 0 0 28px rgba(34, 197, 94, 0.45);
+            direction: ltr;
+            font-size: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .switch.off {
+            border-color: #ef4444;
+            background: #b91c1c;
+            box-shadow: 0 0 28px rgba(239, 68, 68, 0.45);
+        }
+
+        .connected {
+            color: #86efac;
+            direction: ltr;
+            font-weight: bold;
+        }
+
+        .database-note {
+            margin-top: 35px;
+            padding: 12px;
+            border: 1px solid #f97316;
+            border-radius: 9px;
+            color: #fdba74;
+            font-size: 13px;
+        }
+
+        .start {
+            display: block;
+            min-width: 260px;
+            margin: 28px auto 0;
+            padding: 14px 24px;
+            border: 0;
+            border-radius: 10px;
+            color: white;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            box-shadow: 0 12px 28px rgba(234, 88, 12, 0.32);
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .start:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
+        .game-message {
+            min-height: 24px;
+            margin: 18px 0 0;
+            color: #cbd5e1;
+            text-align: center;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(7px);
+        }
+
+        .modal-overlay.hidden { display: none; }
+        .hidden { display: none !important; }
+
+        .result-modal {
+            width: min(440px, 100%);
+            padding: 32px;
+            border: 1px solid #22c55e;
+            border-radius: 20px;
+            text-align: center;
+            background: #0f172a;
+            box-shadow: 0 26px 80px rgba(0, 0, 0, 0.55);
+        }
+
+        .result-modal.failure { border-color: #ef4444; }
+
+        .result-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #052e16;
+            background: #4ade80;
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        .failure .result-icon {
+            color: #450a0a;
+            background: #f87171;
+        }
+
+        .result-modal h2 { margin: 0; font-size: 32px; }
+
+        .result-description {
+            margin: 10px 0 24px;
+            color: #94a3b8;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .result-stat {
+            padding: 15px;
+            border-radius: 11px;
+            background: #1e293b;
+        }
+
+        .result-stat span { display: block; color: #94a3b8; font-size: 13px; }
+        .result-stat strong { display: block; margin-top: 5px; color: #fb923c; font-size: 28px; }
+
+        .retry-button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 13px;
+            border: 0;
+            border-radius: 9px;
+            color: white;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .leaderboard-button {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 5;
+            padding: 13px 18px;
+            border: 1px solid #38bdf8;
+            border-radius: 10px;
+            color: white;
+            background: #0c4a6e;
+            box-shadow: 0 12px 28px rgba(2, 132, 199, 0.3);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .leaderboard-modal {
+            width: min(620px, 100%);
+            max-height: 80vh;
+            overflow: auto;
+            padding: 28px;
+            border: 1px solid #38bdf8;
+            border-radius: 20px;
+            background: #0f172a;
+            box-shadow: 0 26px 80px rgba(0, 0, 0, 0.55);
+        }
+
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-header h2 { margin: 0; }
+
+        .close-button {
+            width: 38px;
+            height: 38px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: white;
+            background: #1e293b;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 13px;
+            border-bottom: 1px solid #334155;
+            text-align: right;
+        }
+
+        .leaderboard-table th { color: #94a3b8; }
+        .leaderboard-table tr.current-player { background: rgba(56, 189, 248, 0.14); }
+        .leaderboard-message { color: #94a3b8; text-align: center; }
+
+        @media (max-width: 950px) {
+            .game-board { grid-template-columns: 1fr 1fr; }
+            .database { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 650px) {
+            .page { padding: 18px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .stats { grid-template-columns: 1fr 1fr; }
+            .game-board { grid-template-columns: 1fr; }
+            .database { grid-column: auto; }
+            .result-stats { grid-template-columns: 1fr; }
+            .leaderboard-button { right: 14px; bottom: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div class="title">
+                <h1>CLUSTER <span>DEFENDER</span></h1>
+            </div>
+
+            <div class="player">
+                <span>שלום, {{ username }}</span>
+                <a class="logout" href="/logout">יציאה</a>
+            </div>
+        </header>
+
+        <section class="stats">
+            <div class="stat"><div class="stat-label">ניקוד</div><div id="score" class="stat-value">0</div></div>
+            <div class="stat"><div class="stat-label">זמן</div><div id="time" class="stat-value">30</div></div>
+            <div class="stat"><div class="stat-label">חיים</div><div id="lives" class="stat-value">3</div></div>
+            <div class="stat"><div class="stat-label">מכפיל</div><div id="combo" class="stat-value">x1</div></div>
+        </section>
+
+        <section class="game-board">
+            <article class="panel">
+                <h2>NODE 1</h2>
+                <div class="pod" data-pod="1" role="button" tabindex="0">
+                    <div class="pod-name"><span>POD 1</span><span>●</span></div>
+                    <div class="status">HEALTHY</div>
+                </div>
+                <div class="pod" data-pod="2" role="button" tabindex="0">
+                    <div class="pod-name"><span>POD 2</span><span>●</span></div>
+                    <div class="status">HEALTHY</div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <h2>NODE 2</h2>
+                <div class="pod" data-pod="3" role="button" tabindex="0">
+                    <div class="pod-name"><span>POD 3</span><span>!</span></div>
+                    <div class="status">HEALTHY</div>
+                </div>
+                <div class="pod" data-pod="4" role="button" tabindex="0">
+                    <div class="pod-name"><span>POD 4</span><span>●</span></div>
+                    <div class="status">HEALTHY</div>
+                </div>
+            </article>
+
+            <article class="panel database">
+                <h2>DATABASE</h2>
+                <div id="database-switch" class="switch" role="button" tabindex="0">ON</div>
+                <div id="database-status" class="connected">● CONNECTED</div>
+                <div class="database-note">מסד הנתונים חייב להישאר פעיל</div>
+            </article>
+        </section>
+
+        <button id="start-button" class="start" type="button">התחלת המשחק</button>
+        <p id="game-message" class="game-message">לחצו על הכפתור כדי להתחיל.</p>
+    </main>
+
+    <button id="leaderboard-button" class="leaderboard-button" type="button">טבלת תוצאות</button>
+
+    <div id="result-overlay" class="modal-overlay hidden">
+        <section id="result-modal" class="result-modal" role="dialog" aria-modal="true">
+            <div id="result-icon" class="result-icon">✓</div>
+            <h2 id="result-title">הצלחתם!</h2>
+            <p id="result-description" class="result-description">הקלאסטר נשאר פעיל עד סוף המשחק.</p>
+
+            <div class="result-stats">
+                <div class="result-stat">
+                    <span>ניקוד סופי</span>
+                    <strong id="result-score">0</strong>
+                </div>
+                <div class="result-stat">
+                    <span>חיים שנותרו</span>
+                    <strong id="result-lives">0</strong>
+                </div>
+                <div class="result-stat">
+                    <span>שיא אישי</span>
+                    <strong id="result-best">...</strong>
+                </div>
+            </div>
+
+            <button id="retry-button" class="retry-button" type="button">משחק נוסף</button>
+        </section>
+    </div>
+
+    <div id="leaderboard-overlay" class="modal-overlay hidden">
+        <section class="leaderboard-modal" role="dialog" aria-modal="true">
+            <header class="leaderboard-header">
+                <h2>טבלת המובילים</h2>
+                <button id="leaderboard-close" class="close-button" type="button" aria-label="סגירה">×</button>
+            </header>
+
+            <p id="leaderboard-message" class="leaderboard-message">טוען תוצאות...</p>
+
+            <table id="leaderboard-table" class="leaderboard-table hidden">
+                <thead>
+                    <tr>
+                        <th>מיקום</th>
+                        <th>שם משתמש</th>
+                        <th>שיא</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        const pods = Array.from(document.querySelectorAll(".pod"));
+        const scoreElement = document.getElementById("score");
+        const timeElement = document.getElementById("time");
+        const livesElement = document.getElementById("lives");
+        const comboElement = document.getElementById("combo");
+        const startButton = document.getElementById("start-button");
+        const gameMessage = document.getElementById("game-message");
+        const databaseSwitch = document.getElementById("database-switch");
+        const databaseStatus = document.getElementById("database-status");
+        const resultOverlay = document.getElementById("result-overlay");
+        const resultModal = document.getElementById("result-modal");
+        const resultIcon = document.getElementById("result-icon");
+        const resultTitle = document.getElementById("result-title");
+        const resultDescription = document.getElementById("result-description");
+        const resultScore = document.getElementById("result-score");
+        const resultLives = document.getElementById("result-lives");
+        const resultBest = document.getElementById("result-best");
+        const retryButton = document.getElementById("retry-button");
+        const leaderboardButton = document.getElementById("leaderboard-button");
+        const leaderboardOverlay = document.getElementById("leaderboard-overlay");
+        const leaderboardClose = document.getElementById("leaderboard-close");
+        const leaderboardMessage = document.getElementById("leaderboard-message");
+        const leaderboardTable = document.getElementById("leaderboard-table");
+        const leaderboardBody = document.getElementById("leaderboard-body");
+
+        let score = 0;
+        let timeLeft = 30;
+        let lives = 3;
+        let combo = 1;
+        let gameIsRunning = false;
+        let activePod = null;
+        let databaseIsOn = true;
+        let clockTimer = null;
+        let podTimer = null;
+        let databaseTimer = null;
+        let databaseDeadline = null;
+
+        function updateDisplay() {
+            scoreElement.textContent = score;
+            timeElement.textContent = timeLeft;
+            livesElement.textContent = lives;
+            comboElement.textContent = `x${combo}`;
+        }
+
+        function setPodHealthy(pod) {
+            pod.classList.remove("failed");
+            pod.querySelector(".status").textContent = "HEALTHY";
+        }
+
+        function setPodFailed(pod) {
+            pod.classList.add("failed");
+            pod.querySelector(".status").textContent = "FAILED";
+        }
+
+        function setDatabaseState(isOn) {
+            databaseIsOn = isOn;
+            databaseSwitch.textContent = isOn ? "ON" : "OFF";
+            databaseSwitch.classList.toggle("off", !isOn);
+            databaseStatus.textContent = isOn ? "● CONNECTED" : "● DISCONNECTED";
+            databaseStatus.style.color = isOn ? "#86efac" : "#fca5a5";
+        }
+
+        function loseLife(message) {
+            lives -= 1;
+            combo = 1;
+            gameMessage.textContent = message;
+            updateDisplay();
+
+            if (lives <= 0) {
+                endGame();
+            }
+        }
+
+        function createPodFailure() {
+            if (!gameIsRunning) return;
+
+            if (activePod) {
+                setPodHealthy(activePod);
+                activePod = null;
+                loseLife("התקלה לא טופלה בזמן ואיבדתם חיים.");
+                if (!gameIsRunning) return;
+            }
+
+            activePod = pods[Math.floor(Math.random() * pods.length)];
+            setPodFailed(activePod);
+            podTimer = setTimeout(createPodFailure, 1500);
+        }
+
+        function createDatabaseFailure() {
+            if (!gameIsRunning) return;
+
+            setDatabaseState(false);
+            gameMessage.textContent = "מסד הנתונים התנתק. הפעילו אותו במהירות!";
+
+            databaseDeadline = setTimeout(() => {
+                if (!databaseIsOn && gameIsRunning) {
+                    loseLife("מסד הנתונים נשאר כבוי ואיבדתם חיים.");
+                    setDatabaseState(true);
+                }
+            }, 3000);
+
+            databaseTimer = setTimeout(createDatabaseFailure, 8000);
+        }
+
+        function repairPod(pod) {
+            if (!gameIsRunning) return;
+
+            if (pod === activePod) {
+                score += 10 * combo;
+                combo += 1;
+                setPodHealthy(pod);
+                activePod = null;
+                gameMessage.textContent = "התקלה תוקנה בהצלחה.";
+                updateDisplay();
+            } else {
+                loseLife("לחצתם על רכיב תקין ואיבדתם חיים.");
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            lives = 3;
+            combo = 1;
+            gameIsRunning = true;
+            activePod = null;
+            resultOverlay.classList.add("hidden");
+            resultBest.textContent = "...";
+
+            pods.forEach(setPodHealthy);
+            setDatabaseState(true);
+            startButton.disabled = true;
+            startButton.textContent = "המשחק פעיל";
+            gameMessage.textContent = "תקנו במהירות כל רכיב שהופך לאדום.";
+            updateDisplay();
+
+            clockTimer = setInterval(() => {
+                timeLeft -= 1;
+
+                if (timeLeft < 0) timeLeft = 0;
+                updateDisplay();
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            podTimer = setTimeout(createPodFailure, 900);
+            databaseTimer = setTimeout(createDatabaseFailure, 6000);
+        }
+
+        function endGame() {
+            if (!gameIsRunning) return;
+
+            const gameSucceeded = timeLeft <= 0 && lives > 0;
+            gameIsRunning = false;
+            clearInterval(clockTimer);
+            clearTimeout(podTimer);
+            clearTimeout(databaseTimer);
+            clearTimeout(databaseDeadline);
+
+            if (activePod) setPodHealthy(activePod);
+            setDatabaseState(true);
+            activePod = null;
+            startButton.disabled = false;
+            startButton.textContent = "משחק חדש";
+            gameMessage.textContent = gameSucceeded
+                ? "המשחק הסתיים בהצלחה."
+                : "המשחק הסתיים בכישלון.";
+
+            resultModal.classList.toggle("failure", !gameSucceeded);
+            resultIcon.textContent = gameSucceeded ? "✓" : "×";
+            resultTitle.textContent = gameSucceeded ? "הצלחתם!" : "נכשלתם";
+            resultDescription.textContent = gameSucceeded
+                ? "הקלאסטר נשאר פעיל עד סוף המשחק."
+                : "כל החיים נגמרו לפני סיום הזמן.";
+            resultScore.textContent = score;
+            resultLives.textContent = lives;
+            resultOverlay.classList.remove("hidden");
+            saveScore();
+        }
+
+        async function saveScore() {
+            try {
+                const response = await fetch("/score", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ score: score })
+                });
+
+                if (!response.ok) throw new Error("Score could not be saved");
+
+                const data = await response.json();
+                resultBest.textContent = data.high_score;
+            } catch (error) {
+                resultBest.textContent = "שגיאה";
+            }
+        }
+
+        async function openLeaderboard() {
+            leaderboardOverlay.classList.remove("hidden");
+            leaderboardTable.classList.add("hidden");
+            leaderboardMessage.classList.remove("hidden");
+            leaderboardMessage.textContent = "טוען תוצאות...";
+            leaderboardBody.replaceChildren();
+
+            try {
+                const response = await fetch("/leaderboard");
+
+                if (!response.ok) throw new Error("Leaderboard could not be loaded");
+
+                const data = await response.json();
+
+                if (data.players.length === 0) {
+                    leaderboardMessage.textContent = "עדיין אין תוצאות.";
+                    return;
+                }
+
+                data.players.forEach((player, index) => {
+                    const row = document.createElement("tr");
+                    const positionCell = document.createElement("td");
+                    const usernameCell = document.createElement("td");
+                    const scoreCell = document.createElement("td");
+
+                    positionCell.textContent = index + 1;
+                    usernameCell.textContent = player.username;
+                    scoreCell.textContent = player.high_score;
+
+                    if (player.username === data.current_user) {
+                        row.classList.add("current-player");
+                    }
+
+                    row.append(positionCell, usernameCell, scoreCell);
+                    leaderboardBody.appendChild(row);
+                });
+
+                leaderboardMessage.classList.add("hidden");
+                leaderboardTable.classList.remove("hidden");
+            } catch (error) {
+                leaderboardMessage.textContent = "לא ניתן לטעון את טבלת התוצאות.";
+            }
+        }
+
+        pods.forEach((pod) => {
+            pod.addEventListener("click", () => repairPod(pod));
+        });
+
+        databaseSwitch.addEventListener("click", () => {
+            if (!gameIsRunning || databaseIsOn) return;
+
+            clearTimeout(databaseDeadline);
+            setDatabaseState(true);
+            score += 15;
+            combo += 1;
+            gameMessage.textContent = "החיבור למסד הנתונים שוחזר.";
+            updateDisplay();
+        });
+
+        startButton.addEventListener("click", startGame);
+        retryButton.addEventListener("click", startGame);
+        leaderboardButton.addEventListener("click", openLeaderboard);
+        leaderboardClose.addEventListener("click", () => {
+            leaderboardOverlay.classList.add("hidden");
+        });
+    </script>
+</body>
+</html>

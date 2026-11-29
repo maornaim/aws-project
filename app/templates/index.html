@@ -1,22 +1,256 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="he" dir="rtl">
 <head>
-    <title>DevOps Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Arena</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #f8fafc;
+            background:
+                radial-gradient(circle at top right, #1e3a8a 0, transparent 35%),
+                radial-gradient(circle at bottom left, #7c2d12 0, transparent 30%),
+                #0f172a;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container { width: 100%; max-width: 980px; }
+
+        .hero {
+            max-width: 650px;
+            margin: 0 auto 32px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 7px 14px;
+            border: 1px solid rgba(249, 115, 22, 0.45);
+            border-radius: 999px;
+            color: #fdba74;
+            background: rgba(249, 115, 22, 0.12);
+            font-size: 14px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(38px, 7vw, 66px);
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            color: #cbd5e1;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .forms {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            padding: 28px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 18px;
+            background: rgba(30, 41, 59, 0.88);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+        }
+
+        .card h2 { margin: 0 0 6px; font-size: 25px; }
+
+        .card-description {
+            margin: 0 0 22px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        .field { margin-top: 15px; }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #475569;
+            border-radius: 9px;
+            outline: none;
+            color: #f8fafc;
+            background: #0f172a;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #fb923c;
+            box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.17);
+        }
+
+        input::placeholder { color: #64748b; }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: 0;
+            border-radius: 9px;
+            color: white;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            box-shadow: 0 10px 22px rgba(234, 88, 12, 0.24);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(234, 88, 12, 0.32);
+        }
+
+        .secondary-button {
+            color: #e2e8f0;
+            background: #334155;
+            box-shadow: none;
+        }
+
+        .environment {
+            margin-top: 25px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message {
+            max-width: 620px;
+            margin: 0 auto 22px;
+            padding: 13px 16px;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .success {
+            border: 1px solid #22c55e;
+            color: #bbf7d0;
+            background: rgba(34, 197, 94, 0.13);
+        }
+
+        .error {
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            background: rgba(239, 68, 68, 0.13);
+        }
+
+        @media (max-width: 760px) {
+            .page { align-items: flex-start; padding-top: 28px; }
+            .forms { grid-template-columns: 1fr; }
+            .card { padding: 22px; }
+        }
+    </style>
 </head>
 
 <body>
+    <main class="page">
+        <div class="container">
+            <header class="hero">
+                <span class="badge">משחק תגובה תחרותי</span>
+                <h1>Reaction Arena</h1>
+                <p>צרו חשבון, בחנו את מהירות התגובה שלכם ונסו להגיע לראש טבלת המובילים.</p>
+            </header>
 
-<h1>DevOps Dashboard</h1>
+            {% if registration_success %}
+                <p class="message success">החשבון נוצר בהצלחה. עכשיו אפשר להתחבר.</p>
+            {% endif %}
 
-<h2>Status: RUNNING</h2>
+            {% if registration_error %}
+                <p class="message error">{{ registration_error }}</p>
+            {% endif %}
 
-<p>Version: 1.0.1</p>
+            {% if login_error %}
+                <p class="message error">{{ login_error }}</p>
+            {% endif %}
 
-<p>Environment: {{ environment }}</p>
+            <div class="forms">
+                <section class="card">
+                    <h2>הרשמה</h2>
+                    <p class="card-description">שחקן חדש? צרו חשבון והתחילו לצבור נקודות.</p>
 
-<p>Running inside Docker</p>
+                    <form action="/register" method="POST">
+                        <div class="field">
+                            <label for="register-username">שם משתמש</label>
+                            <input id="register-username" name="username" type="text"
+                                   placeholder="בחרו שם משתמש" autocomplete="username" required>
+                        </div>
 
+                        <div class="field">
+                            <label for="register-email">דואר אלקטרוני</label>
+                            <input id="register-email" name="email" type="email"
+                                   placeholder="name@example.com" autocomplete="email" dir="ltr" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="register-password">סיסמה</label>
+                            <input id="register-password" name="password" type="password"
+                                   placeholder="בחרו סיסמה" autocomplete="new-password" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirm-password">אימות סיסמה</label>
+                            <input id="confirm-password" name="confirm_password" type="password"
+                                   placeholder="הקלידו את הסיסמה שוב" autocomplete="new-password" required>
+                        </div>
+
+                        <button type="submit">יצירת חשבון</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2>התחברות</h2>
+                    <p class="card-description">כבר נרשמתם? התחברו כדי להמשיך לשחק.</p>
+
+                    <form action="/login" method="POST">
+                        <div class="field">
+                            <label for="login-username">שם משתמש</label>
+                            <input id="login-username" name="username" type="text"
+                                   placeholder="הקלידו שם משתמש" autocomplete="username" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="login-password">סיסמה</label>
+                            <input id="login-password" name="password" type="password"
+                                   placeholder="הקלידו סיסמה" autocomplete="current-password" required>
+                        </div>
+
+                        <button class="secondary-button" type="submit">כניסה למשחק</button>
+                    </form>
+                </section>
+            </div>
+
+            <p class="environment">סביבה: {{ environment }}</p>
+        </div>
+    </main>
 </body>
-
 </html>
