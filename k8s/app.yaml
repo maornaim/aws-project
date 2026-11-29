@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/maornaim/aws-project:sha-7379ef37ad479c97b3fefa6c977be3be29dbb30b
+          image: ghcr.io/maornaim/aws-project:sha-eb6d9217d3bd1ff7f9a4185854696832d6cdbe7c
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
