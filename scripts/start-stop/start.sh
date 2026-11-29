@@ -31,6 +31,15 @@ start_environment() {
     --from-literal=POSTGRES_PASSWORD="$DB_PASSWORD" \
     --from-literal=POSTGRES_DB=dashboard
 
+  APP_SECRET_KEY_VALUE=$(python -c 'import secrets; print(secrets.token_hex(32))')
+
+  kubectl delete secret "$APP_SESSION_SECRET" --ignore-not-found
+
+  kubectl create secret generic "$APP_SESSION_SECRET" \
+    --from-literal=SECRET_KEY="$APP_SECRET_KEY_VALUE"
+
+  unset APP_SECRET_KEY_VALUE
+
   kubectl delete job db-init --ignore-not-found
   kubectl apply -f "$DB_JOB_FILE"
   kubectl wait --for=condition=complete job/db-init --timeout=180s
