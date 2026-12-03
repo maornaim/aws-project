@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/maornaim/aws-project:sha-a22e795a0ddc54343696a71483f86751e4cc9b0e
+          image: ghcr.io/maornaim/aws-project:sha-114a81b3db799cbd4e889ba09d005c0111d7026f
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
@@ -88,6 +88,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: app-service
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-security-groups: "sg-02fc8b3379eb4129e"
 spec:
   type: LoadBalancer
   selector:
