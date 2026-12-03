@@ -46,6 +46,9 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
+    outputs:
+      load_balancer_security_group_id: ${{ steps.security_group.outputs.id }}
+
     permissions:
       contents: read
       id-token: write
@@ -85,6 +88,11 @@ jobs:
         working-directory: terraform
         run: terraform apply -auto-approve -input=false
 
+      - name: Read load balancer security group ID
+        id: security_group
+        working-directory: terraform
+        run: echo "id=$(terraform output -raw cloudfront_load_balancer_security_group_id)" >> "$GITHUB_OUTPUT"
+
   build_and_publish:
     name: Build and publish image
     needs: terraform
@@ -116,7 +124,9 @@ jobs:
 
   update_manifest:
     name: Update Kubernetes manifest
-    needs: build_and_publish
+    needs:
+      - terraform
+      - build_and_publish
     runs-on: ubuntu-latest
 
     permissions:
@@ -127,10 +137,89 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Update image in Git
+        env:
+          LOAD_BALANCER_SECURITY_GROUP_ID: ${{ needs.terraform.outputs.load_balancer_security_group_id }}
         run: |
           sed -i "s|image: ghcr.io/maornaim/aws-project:.*|image: ghcr.io/maornaim/aws-project:sha-${GITHUB_SHA}|" k8s/app.yaml
+
+          security_group_annotation="service.beta.kubernetes.io/aws-load-balancer-security-groups"
+
+          if grep -q "$security_group_annotation" k8s/app.yaml; then
+            sed -i "s|    $security_group_annotation:.*|    $security_group_annotation: \"$LOAD_BALANCER_SECURITY_GROUP_ID\"|" k8s/app.yaml
+          else
+            sed -i "/  name: app-service/a\\  annotations:\\n    $security_group_annotation: \"$LOAD_BALANCER_SECURITY_GROUP_ID\"" k8s/app.yaml
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add k8s/app.yaml
           git commit -m "Deploy image sha-${GITHUB_SHA}"
           git push
+
+  cloudfront:
+    name: Create CloudFront distribution
+    needs:
+      - terraform
+      - update_manifest
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v6
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: 1.16.2
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::533267148415:role/maor-devops-github-terraform-role
+          aws-region: eu-central-1
+
+      - name: Wait for the secured load balancer
+        id: load_balancer
+        env:
+          SECURITY_GROUP_ID: ${{ needs.terraform.outputs.load_balancer_security_group_id }}
+        run: |
+          for attempt in {1..30}; do
+            load_balancer_domain=$(aws elb describe-load-balancers \
+              --query "LoadBalancerDescriptions[?contains(SecurityGroups, \`$SECURITY_GROUP_ID\`)].DNSName | [0]" \
+              --output text)
+
+            if [[ -n "$load_balancer_domain" && "$load_balancer_domain" != "None" ]]; then
+              echo "domain=$load_balancer_domain" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            sleep 10
+          done
+
+          echo "The secured load balancer was not found."
+          exit 1
+
+      - name: Initialize CloudFront Terraform
+        working-directory: terraform/cloudfront
+        run: terraform init -input=false
+
+      - name: Check CloudFront Terraform formatting
+        working-directory: terraform/cloudfront
+        run: terraform fmt -check
+
+      - name: Validate CloudFront Terraform
+        working-directory: terraform/cloudfront
+        run: terraform validate
+
+      - name: Plan CloudFront changes
+        working-directory: terraform/cloudfront
+        run: terraform plan -input=false -out=tfplan -var="cloudfront_origin_domain=${{ steps.load_balancer.outputs.domain }}"
+
+      - name: Apply CloudFront changes
+        working-directory: terraform/cloudfront
+        run: terraform apply -auto-approve -input=false tfplan

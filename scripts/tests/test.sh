@@ -17,6 +17,14 @@ integration_test() {
   curl --fail --silent http://localhost:8000/metrics | grep flask_http_request_total
   curl --fail http://localhost:5000/
   curl --fail http://localhost:5000/ready
+
+  curl -s -o /dev/null -w "%{http_code}" \
+    -d "username=mismatch-test" \
+    -d "email=mismatch-test@example.com" \
+    -d "password=test-password" \
+    -d "confirm_password=different-password" \
+    http://localhost:5000/register | grep "^400$"
+
   curl --fail \
     -X POST \
     -d "username=form-test" \

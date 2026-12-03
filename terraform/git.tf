@@ -59,6 +59,38 @@ resource "aws_iam_role_policy" "github_actions_terraform" {
         Resource = "*"
       },
       {
+        Sid    = "ManageCloudFrontDistribution"
+        Effect = "Allow"
+
+        Action = [
+          "cloudfront:CreateDistribution",
+          "cloudfront:DeleteDistribution",
+          "cloudfront:GetCachePolicy",
+          "cloudfront:GetDistribution",
+          "cloudfront:GetDistributionConfig",
+          "cloudfront:GetOriginRequestPolicy",
+          "cloudfront:ListCachePolicies",
+          "cloudfront:ListDistributions",
+          "cloudfront:ListOriginRequestPolicies",
+          "cloudfront:ListTagsForResource",
+          "cloudfront:TagResource",
+          "cloudfront:UntagResource",
+          "cloudfront:UpdateDistribution"
+        ]
+
+        Resource = "*"
+      },
+      {
+        Sid    = "ReadProjectLoadBalancer"
+        Effect = "Allow"
+
+        Action = [
+          "elasticloadbalancing:DescribeLoadBalancers"
+        ]
+
+        Resource = "*"
+      },
+      {
         Sid    = "ManageTerraformStateBucket"
         Effect = "Allow"
 
