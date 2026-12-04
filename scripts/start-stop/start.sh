@@ -77,4 +77,21 @@ start_environment() {
   kubectl wait --for=jsonpath='{.status.health.status}'=Healthy application/"$APP_NAME" -n "$ARGO_NAMESPACE" --timeout=300s
 
   kubectl get service "$SERVICE_NAME"
+
+  kubectl wait \
+    --for=jsonpath='{.status.loadBalancer.ingress}' \
+    service/"$SERVICE_NAME" \
+    --timeout=5m
+
+  LOAD_BALANCER_HOSTNAME=$(kubectl get service "$SERVICE_NAME" \
+    -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+
+  terraform -chdir="$CLOUDFRONT_TERRAFORM_DIR" init
+
+  terraform -chdir="$CLOUDFRONT_TERRAFORM_DIR" apply \
+    -var="cloudfront_origin_domain=$LOAD_BALANCER_HOSTNAME"
+
+  echo "Application URL:"
+  terraform -chdir="$CLOUDFRONT_TERRAFORM_DIR" output -raw cloudfront_url
+  echo
 }
