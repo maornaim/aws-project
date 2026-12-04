@@ -6,6 +6,7 @@ CLUSTER_NAME="maor-devops-cluster"
 DB_INSTANCE_NAME="maor-devops-postgres"
 
 TERRAFORM_DIR="terraform"
+CLOUDFRONT_TERRAFORM_DIR="terraform/cloudfront"
 
 APP_FILE="k8s/app.yaml"
 DB_JOB_FILE="k8s/db-init-job.yaml"
