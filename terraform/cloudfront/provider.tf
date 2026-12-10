@@ -7,5 +7,5 @@ terraform {
 }
 
 provider "aws" {
-  region = "eu-central-1"
+  region = "il-central-1"
 }

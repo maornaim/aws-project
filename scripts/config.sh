@@ -1,7 +1,7 @@
 APP_NAME="aws-project"
 SERVICE_NAME="app-service"
 
-AWS_REGION="eu-central-1"
+AWS_REGION="il-central-1"
 CLUSTER_NAME="maor-devops-cluster"
 DB_INSTANCE_NAME="maor-devops-postgres"
 

@@ -9,6 +9,18 @@ spec:
     repoURL: https://github.com/maornaim/aws-project.git
     targetRevision: main
     path: k8s
+    kustomize:
+      patches:
+        - target:
+            kind: Service
+            name: app-service
+          patch: |-
+            apiVersion: v1
+            kind: Service
+            metadata:
+              name: app-service
+              annotations:
+                service.beta.kubernetes.io/aws-load-balancer-security-groups: "__LOAD_BALANCER_SECURITY_GROUP_ID__"
   destination:
     server: https://kubernetes.default.svc
     namespace: default
