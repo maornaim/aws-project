@@ -1,6 +1,14 @@
 start_environment() {
   terraform -chdir="$TERRAFORM_DIR" apply
 
+  local load_balancer_security_group_id
+  load_balancer_security_group_id=$(terraform -chdir="$TERRAFORM_DIR" output -raw cloudfront_load_balancer_security_group_id) || return 1
+
+  if [[ ! "$load_balancer_security_group_id" =~ ^sg-[0-9a-f]+$ ]]; then
+    echo "Invalid load balancer security group ID: $load_balancer_security_group_id" >&2
+    return 1
+  fi
+
   aws eks update-kubeconfig \
     --name "$CLUSTER_NAME" \
     --region "$AWS_REGION"
@@ -72,7 +80,8 @@ start_environment() {
     --wait \
     --timeout 5m
 
-  kubectl apply -f "$ARGO_APPLICATION_FILE"
+  sed "s/__LOAD_BALANCER_SECURITY_GROUP_ID__/$load_balancer_security_group_id/" "$ARGO_APPLICATION_FILE" |
+    kubectl apply -f -
   kubectl wait --for=jsonpath='{.status.sync.status}'=Synced application/"$APP_NAME" -n "$ARGO_NAMESPACE" --timeout=300s
   kubectl wait --for=jsonpath='{.status.health.status}'=Healthy application/"$APP_NAME" -n "$ARGO_NAMESPACE" --timeout=300s
 

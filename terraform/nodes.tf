@@ -4,8 +4,8 @@ resource "aws_eks_node_group" "main" {
   node_role_arn   = aws_iam_role.eks_nodes.arn
 
   subnet_ids = [
-    aws_subnet.public_a.id,
-    aws_subnet.public_b.id
+    aws_subnet.tel_aviv_a.id,
+    aws_subnet.tel_aviv_b.id
   ]
 
   instance_types = ["t3.small"]

@@ -100,7 +100,9 @@ resource "aws_iam_role_policy" "github_actions_terraform" {
 
         Resource = [
           "arn:aws:s3:::maor-devops-tfstate-533267148415",
-          "arn:aws:s3:::maor-devops-tfstate-533267148415/*"
+          "arn:aws:s3:::maor-devops-tfstate-533267148415/*",
+          "arn:aws:s3:::maor-devops-tfstate-tel-aviv-533267148415",
+          "arn:aws:s3:::maor-devops-tfstate-tel-aviv-533267148415/*"
         ]
       },
       {

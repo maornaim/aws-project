@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - app.yaml
+  - app-metrics.yaml
+  - db-init-job.yaml
+  - grafana-dashboard.yaml
+  - hpa.yaml

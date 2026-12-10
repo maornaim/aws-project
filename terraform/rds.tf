@@ -1,4 +1,6 @@
 resource "aws_db_subnet_group" "main" {
+  provider = aws.frankfurt
+
   name = "maor-devops-db-subnets"
 
   subnet_ids = [
@@ -7,9 +9,18 @@ resource "aws_db_subnet_group" "main" {
   ]
 }
 
+resource "aws_db_subnet_group" "tel_aviv" {
+  name = "maor-devops-db-subnets"
+
+  subnet_ids = [
+    aws_subnet.tel_aviv_a.id,
+    aws_subnet.tel_aviv_b.id
+  ]
+}
+
 resource "aws_security_group" "rds" {
   name   = "maor-devops-rds-sg"
-  vpc_id = aws_vpc.main.id
+  vpc_id = aws_vpc.tel_aviv.id
 
   ingress {
     from_port = 5432
@@ -37,7 +48,7 @@ resource "aws_db_instance" "postgres" {
 
   manage_master_user_password = true
 
-  db_subnet_group_name   = aws_db_subnet_group.main.name
+  db_subnet_group_name   = aws_db_subnet_group.tel_aviv.name
   vpc_security_group_ids = [aws_security_group.rds.id]
 
   publicly_accessible = false
