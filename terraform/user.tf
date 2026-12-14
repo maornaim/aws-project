@@ -30,7 +30,7 @@ resource "aws_eks_access_entry" "eks_test" {
 
 resource "aws_eks_access_policy_association" "eks_test_view" {
   cluster_name  = aws_eks_cluster.main.name
-  principal_arn = aws_iam_user.eks_test.arn
+  principal_arn = aws_eks_access_entry.eks_test.principal_arn
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy"
 
   access_scope {
