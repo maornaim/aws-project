@@ -12,11 +12,6 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "frankfurt"
-  region = "eu-central-1"
-}
-
-provider "aws" {
   alias  = "tel_aviv"
   region = "il-central-1"
 }
