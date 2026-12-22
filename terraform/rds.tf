@@ -1,14 +1,3 @@
-resource "aws_db_subnet_group" "main" {
-  provider = aws.frankfurt
-
-  name = "maor-devops-db-subnets"
-
-  subnet_ids = [
-    aws_subnet.public_a.id,
-    aws_subnet.public_b.id
-  ]
-}
-
 resource "aws_db_subnet_group" "tel_aviv" {
   name = "maor-devops-db-subnets"
 
